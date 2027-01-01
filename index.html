@@ -382,16 +382,24 @@
       }).join("");
     }
 
-    async function openFile(docId, r2_key, file_name, mode) {
+        async function openFile(docId, r2_key, file_name, mode) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return alert("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
+
       logAccess(docId, mode === "download" ? "DOWNLOAD" : "VIEW");
       const res = await fetch("/api/r2-download-url", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`
+        },
         body: JSON.stringify({ r2_key, file_name, mode })
       });
       const data = await res.json();
+      if (!res.ok) return alert(data.error || "Không thể mở tài liệu.");
       if (data.downloadUrl) window.open(data.downloadUrl, "_blank");
     }
+
 
     // MỞ MODAL SỬA
     function openEdit(id) {
@@ -432,17 +440,26 @@
         const dept = depts.find(x => x.id === fd.get("department_id"));
         const cat = cats.find(x => x.id === fd.get("category_id"));
 
+                const { data: { session } } = await sb.auth.getSession();
+        if (!session) throw new Error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
+
         const upRes = await fetch("/api/r2-upload-url", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${session.access_token}`
+          },
           body: JSON.stringify({
-            company_id: companyId,
             dept_code: dept?.code || "GENERAL",
             category_code: cat?.code || "OTHER",
             file_name: file.name,
             content_type: file.type || "application/octet-stream"
           })
         });
+        const upData = await upRes.json();
+        if (!upRes.ok) throw new Error(upData.error || "Lỗi lấy link upload R2");
+        const { uploadUrl, r2Key } = upData;
+
         const { uploadUrl, r2Key } = await upRes.json();
 
         await fetch(uploadUrl, { method: "PUT", body: file, headers: { "Content-Type": file.type || "application/octet-stream" } });
