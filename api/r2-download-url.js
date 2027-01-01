@@ -10,32 +10,74 @@ const s3 = new S3Client({
   },
 });
 
+async function verifyUser(req) {
+  const authHeader = req.headers.authorization || "";
+  const token = authHeader.replace("Bearer ", "").trim();
+  if (!token) return null;
+
+  const supaUrl = process.env.SUPABASE_URL;
+  const supaKey = process.env.SUPABASE_ANON_KEY;
+
+  const userRes = await fetch(`${supaUrl}/auth/v1/user`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      apikey: supaKey,
+    },
+  });
+  if (!userRes.ok) return null;
+  const user = await userRes.json();
+
+  const profRes = await fetch(
+    `${supaUrl}/rest/v1/profiles?id=eq.${user.id}&select=company_id`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: supaKey,
+      },
+    }
+  );
+  if (!profRes.ok) return null;
+  const profiles = await profRes.json();
+  const company_id = profiles?.[0]?.company_id;
+  if (!company_id) return null;
+
+  return { user, company_id };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
-    const { r2_key, file_name, mode = "view" } = req.body || {};
-
-    if (!r2_key) {
-      return res.status(400).json({ error: "Thiếu r2_key" });
+    const auth = await verifyUser(req);
+    if (!auth) {
+      return res.status(401).json({ error: "Unauthorized: Vui lòng đăng nhập lại." });
     }
 
+    const { r2_key, file_name, mode } = req.body || {};
+    if (!r2_key) {
+      return res.status(400).json({ error: "Missing r2_key" });
+    }
+
+    // Chặn chéo công ty (Multi-tenant): chỉ cho tải file nằm trong thư mục company_id của mình
+    if (!r2_key.startsWith(`${auth.company_id}/`)) {
+      return res.status(403).json({ error: "Forbidden: Bạn không có quyền truy cập tài liệu này." });
+    }
+
+    const safeFileName = (file_name || "document.pdf").replace(/"/g, "");
     const command = new GetObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME,
       Key: r2_key,
       ResponseContentDisposition:
-        mode === "download" && file_name
-          ? `attachment; filename="${encodeURIComponent(file_name)}"`
-          : "inline",
+        mode === "download"
+          ? `attachment; filename="${safeFileName}"`
+          : `inline; filename="${safeFileName}"`,
     });
 
-    const downloadUrl = await getSignedUrl(s3, command, { expiresIn: 900 });
-
+    const downloadUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
     return res.status(200).json({ downloadUrl });
   } catch (err) {
-    console.error("R2 download presign error:", err);
-    return res.status(500).json({ error: "Không tạo được link tải file từ R2" });
+    return res.status(500).json({ error: err.message });
   }
 }
