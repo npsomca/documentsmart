@@ -175,9 +175,25 @@
     async function init() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
-        window.location.href = "https://hub.financesmart-money.com";
-        return;
-      }
+  document.getElementById("docTableBody").innerHTML = `
+    <tr><td colspan="7" class="px-4 py-12">
+      <div class="max-w-sm mx-auto bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-3 text-left">
+        <h3 class="font-bold text-base text-slate-900 text-center">Đăng nhập DocumentSmart</h3>
+        <input id="loginEmail" type="email" placeholder="Email công ty" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+        <input id="loginPass" type="password" placeholder="Mật khẩu" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+        <button id="btnDoLogin" class="w-full bg-blue-600 text-white font-semibold py-2 rounded-lg text-sm hover:bg-blue-700">Đăng nhập</button>
+      </div>
+    </td></tr>`;
+  document.getElementById("btnDoLogin").addEventListener("click", async () => {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPass").value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return alert("Sai email hoặc mật khẩu: " + error.message);
+    location.reload();
+  });
+  return;
+}
+
       userId = session.user.id;
       const { data: profile } = await sb.from("profiles").select("company_id, companies(name)").eq("id", userId).single();
       companyId = profile?.company_id;
