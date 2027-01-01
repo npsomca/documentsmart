@@ -171,18 +171,63 @@
     </div>
   </div>
 
+  <!-- EDIT MODAL -->
+  <div id="editModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg" data-i18n="editTitle">Chỉnh sửa thông tin tài liệu</h3>
+        <button id="btnCloseEdit" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form id="editForm" class="space-y-3 text-sm">
+        <input type="hidden" name="id" id="editId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-500 mb-1" data-i18n="colDocNo">Số hiệu</label>
+            <input name="doc_number" id="editDocNo" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1" data-i18n="colPeriod">Kỳ áp dụng</label>
+            <input name="ref_period" id="editPeriod" type="month" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1" data-i18n="colTitle">Tiêu đề *</label>
+          <input name="title" id="editTitleInput" required class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-500 mb-1" data-i18n="colDept">Phòng ban</label>
+            <select name="department_id" id="editDept" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1" data-i18n="colCat">Danh mục</label>
+            <select name="category_id" id="editCat" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1" data-i18n="colIssued">Ngày văn bản</label>
+          <input name="issued_date" id="editIssued" type="date" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelEdit" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" data-i18n="cancel">Hủy</button>
+          <button type="submit" id="btnSubmitEdit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700" data-i18n="update">Cập nhật</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // ====== 1. KHỞI TẠO SUPABASE TỪ supabase-config.js ======
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // ====== 2. TỪ ĐIỂN 6 NGÔN NGỮ ======
     const i18n = {
-      vi: { hub:"Hub", uploadBtn:"+ Tải lên", reset:"Xóa lọc", colDocNo:"Số hiệu", colTitle:"Tiêu đề", colDept:"Phòng ban", colCat:"Danh mục", colIssued:"Ngày VB", colArchived:"Ngày lưu", colAction:"Thao tác", colPeriod:"Kỳ áp dụng", colFile:"File đính kèm", uploadTitle:"Tải lên tài liệu mới", cancel:"Hủy", save:"Lưu tài liệu", view:"Xem", download:"Tải", allDept:"Tất cả phòng ban", allCat:"Tất cả danh mục", empty:"Chưa có tài liệu nào.", kpiTotal:"Tổng tài liệu", kpiSalesMkt:"Bán hàng / Marketing", kpiComplaint:"Khiếu nại KH", kpiLaw:"Văn bản pháp luật" },
-      en: { hub:"Hub", uploadBtn:"+ Upload", reset:"Reset", colDocNo:"Doc No.", colTitle:"Title", colDept:"Department", colCat:"Category", colIssued:"Doc Date", colArchived:"Archived", colAction:"Action", colPeriod:"Period", colFile:"Attachment", uploadTitle:"Upload New Document", cancel:"Cancel", save:"Save", view:"View", download:"Download", allDept:"All departments", allCat:"All categories", empty:"No documents yet.", kpiTotal:"Total Documents", kpiSalesMkt:"Sales / Marketing", kpiComplaint:"Complaints", kpiLaw:"Legal & Laws" },
-      zh: { hub:"中心", uploadBtn:"+ 上传", reset:"重置", colDocNo:"文号", colTitle:"标题", colDept:"部门", colCat:"分类", colIssued:"发文日期", colArchived:"归档日期", colAction:"操作", colPeriod:"适用期间", colFile:"附件", uploadTitle:"上传新文档", cancel:"取消", save:"保存", view:"查看", download:"下载", allDept:"所有部门", allCat:"所有分类", empty:"暂无文档。", kpiTotal:"文档总数", kpiSalesMkt:"销售 / 市场", kpiComplaint:"客户投诉", kpiLaw:"法律法规" },
-      ja: { hub:"ハブ", uploadBtn:"+ アップロード", reset:"リセット", colDocNo:"文書番号", colTitle:"件名", colDept:"部署", colCat:"カテゴリ", colIssued:"文書日", colArchived:"保存日", colAction:"操作", colPeriod:"対象期間", colFile:"添付ファイル", uploadTitle:"新規文書アップロード", cancel:"キャンセル", save:"保存", view:"表示", download:"保存", allDept:"すべての部署", allCat:"すべてのカテゴリ", empty:"文書がありません。", kpiTotal:"総文書数", kpiSalesMkt:"営業 / 販促", kpiComplaint:"クレーム", kpiLaw:"法令・規則" },
-      ko: { hub:"허브", uploadBtn:"+ 업로드", reset:"초기화", colDocNo:"문서번호", colTitle:"제목", colDept:"부서", colCat:"카테고리", colIssued:"문서일", colArchived:"보관일", colAction:"작업", colPeriod:"적용기간", colFile:"첨부파일", uploadTitle:"새 문서 업로드", cancel:"취소", save:"저장", view:"보기", download:"다운로드", allDept:"전체 부서", allCat:"전체 카테고리", empty:"문서가 없습니다。", kpiTotal:"전체 문서", kpiSalesMkt:"영업 / 마케팅", kpiComplaint:"고객 클레임", kpiLaw:"법률 문서" },
-      th: { hub:"ฮับ", uploadBtn:"+ อัปโหลด", reset:"ล้างตัวกรอง", colDocNo:"เลขที่เอกสาร", colTitle:"หัวข้อ", colDept:"แผนก", colCat:"หมวดหมู่", colIssued:"วันที่เอกสาร", colArchived:"วันที่เก็บ", colAction:"จัดการ", colPeriod:"รอบเดือน", colFile:"ไฟล์แนบ", uploadTitle:"อัปโหลดเอกสารใหม่", cancel:"ยกเลิก", save:"บันทึก", view:"ดู", download:"ดาวน์โหลด", allDept:"ทุกแผนก", allCat:"ทุกหมวดหมู่", empty:"ยังไม่มีเอกสาร", kpiTotal:"เอกสารทั้งหมด", kpiSalesMkt:"ขาย / การตลาด", kpiComplaint:"ข้อร้องเรียน", kpiLaw:"กฎหมาย" }
+      vi: { hub:"Hub", uploadBtn:"+ Tải lên", reset:"Xóa lọc", colDocNo:"Số hiệu", colTitle:"Tiêu đề", colDept:"Phòng ban", colCat:"Danh mục", colIssued:"Ngày VB", colArchived:"Ngày lưu", colAction:"Thao tác", colPeriod:"Kỳ áp dụng", colFile:"File đính kèm", uploadTitle:"Tải lên tài liệu mới", editTitle:"Chỉnh sửa thông tin tài liệu", cancel:"Hủy", save:"Lưu tài liệu", update:"Cập nhật", view:"Xem", download:"Tải", edit:"Sửa", del:"Xóa", confirmDel:"Bạn có chắc muốn xóa tài liệu này không?", allDept:"Tất cả phòng ban", allCat:"Tất cả danh mục", empty:"Chưa có tài liệu nào.", kpiTotal:"Tổng tài liệu", kpiSalesMkt:"Bán hàng / Marketing", kpiComplaint:"Khiếu nại KH", kpiLaw:"Văn bản pháp luật" },
+      en: { hub:"Hub", uploadBtn:"+ Upload", reset:"Reset", colDocNo:"Doc No.", colTitle:"Title", colDept:"Department", colCat:"Category", colIssued:"Doc Date", colArchived:"Archived", colAction:"Action", colPeriod:"Period", colFile:"Attachment", uploadTitle:"Upload New Document", editTitle:"Edit Document Details", cancel:"Cancel", save:"Save", update:"Update", view:"View", download:"Download", edit:"Edit", del:"Delete", confirmDel:"Are you sure you want to delete this document?", allDept:"All departments", allCat:"All categories", empty:"No documents yet.", kpiTotal:"Total Documents", kpiSalesMkt:"Sales / Marketing", kpiComplaint:"Complaints", kpiLaw:"Legal & Laws" },
+      zh: { hub:"中心", uploadBtn:"+ 上传", reset:"重置", colDocNo:"文号", colTitle:"标题", colDept:"部门", colCat:"分类", colIssued:"发文日期", colArchived:"归档日期", colAction:"操作", colPeriod:"适用期间", colFile:"附件", uploadTitle:"上传新文档", editTitle:"编辑文档信息", cancel:"取消", save:"保存", update:"更新", view:"查看", download:"下载", edit:"编辑", del:"删除", confirmDel:"确定要删除此文档吗？", allDept:"所有部门", allCat:"所有分类", empty:"暂无文档。", kpiTotal:"文档总数", kpiSalesMkt:"销售 / 市场", kpiComplaint:"客户投诉", kpiLaw:"法律法规" },
+      ja: { hub:"ハブ", uploadBtn:"+ アップロード", reset:"リセット", colDocNo:"文書番号", colTitle:"件名", colDept:"部署", colCat:"カテゴリ", colIssued:"文書日", colArchived:"保存日", colAction:"操作", colPeriod:"対象期間", colFile:"添付ファイル", uploadTitle:"新規文書アップロード", editTitle:"文書情報の編集", cancel:"キャンセル", save:"保存", update:"更新", view:"表示", download:"保存", edit:"編集", del:"削除", confirmDel:"この文書を削除してもよろしいですか？", allDept:"すべての部署", allCat:"すべてのカテゴリ", empty:"文書がありません。", kpiTotal:"総文書数", kpiSalesMkt:"営業 / 販促", kpiComplaint:"クレーム", kpiLaw:"法令・規則" },
+      ko: { hub:"허브", uploadBtn:"+ 업로드", reset:"초기화", colDocNo:"문서번호", colTitle:"제목", colDept:"부서", colCat:"카테고리", colIssued:"문서일", colArchived:"보관일", colAction:"작업", colPeriod:"적용기간", colFile:"첨부파일", uploadTitle:"새 문서 업로드", editTitle:"문서 정보 수정", cancel:"취소", save:"저장", update:"업데이트", view:"보기", download:"다운로드", edit:"수정", del:"삭제", confirmDel:"이 문서를 삭제하시겠습니까?", allDept:"전체 부서", allCat:"전체 카테고리", empty:"문서가 없습니다.", kpiTotal:"전체 문서", kpiSalesMkt:"영업 / 마케팅", kpiComplaint:"고객 클레임", kpiLaw:"법률 문서" },
+      th: { hub:"ฮับ", uploadBtn:"+ อัปโหลด", reset:"ล้างตัวกรอง", colDocNo:"เลขที่เอกสาร", colTitle:"หัวข้อ", colDept:"แผนก", colCat:"หมวดหมู่", colIssued:"วันที่เอกสาร", colArchived:"วันที่เก็บ", colAction:"จัดการ", colPeriod:"รอบเดือน", colFile:"ไฟล์แนบ", uploadTitle:"อัปโหลดเอกสารใหม่", editTitle:"แก้ไขข้อมูลเอกสาร", cancel:"ยกเลิก", save:"บันทึก", update:"อัปเดต", view:"ดู", download:"ดาวน์โหลด", edit:"แก้ไข", del:"ลบ", confirmDel:"คุณแน่ใจหรือไม่ว่าต้องการลบเอกสารนี้?", allDept:"ทุกแผนก", allCat:"ทุกหมวดหมู่", empty:"ยังไม่มีเอกสาร", kpiTotal:"เอกสารทั้งหมด", kpiSalesMkt:"ขาย / การตลาด", kpiComplaint:"ข้อร้องเรียน", kpiLaw:"กฎหมาย" }
     };
 
     let lang = localStorage.getItem("fs_lang") || "vi";
@@ -195,6 +240,18 @@
       document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
       renderSelects();
       renderDocs();
+    }
+
+    async function logAccess(docId, action) {
+      try {
+        if (!companyId || !docId) return;
+        await sb.from("doc_access_logs").insert({
+          company_id: companyId,
+          doc_id: docId,
+          user_id: userId,
+          action
+        });
+      } catch (_) {}
     }
 
     async function init() {
@@ -242,6 +299,8 @@
       document.getElementById("catFilter").innerHTML = `<option value="">${t("allCat")}</option>` + catOpts;
       document.getElementById("modalDept").innerHTML = deptOpts;
       document.getElementById("modalCat").innerHTML = catOpts;
+      document.getElementById("editDept").innerHTML = deptOpts;
+      document.getElementById("editCat").innerHTML = catOpts;
     }
 
     function fmtDate(d) {
@@ -308,20 +367,23 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-medium text-slate-700 whitespace-nowrap">${d.doc_number || "-"}</td>
-            <td class="px-4 py-3 text-slate-900 min-w-[260px]">${d.title}</td>
+            <td class="px-4 py-3 text-slate-900 min-w-[240px]">${d.title}</td>
             <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${dept ? (dept.name_i18n?.[lang] || dept.code) : "-"}</td>
             <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block text-xs px-2.5 py-0.5 rounded-full text-white whitespace-nowrap" style="background:${cat?.color_hex || '#64748B'}">${cat ? (cat.name_i18n?.[lang] || cat.code) : "-"}</span></td>
             <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${fmtDate(d.issued_date)}</td>
             <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${fmtDate(d.archived_date)}</td>
             <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-              <button onclick="openFile('${d.r2_key}','${(d.file_name||"").replace(/'/g,"")}','view')" class="text-xs px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100">${t("view")}</button>
-              <button onclick="openFile('${d.r2_key}','${(d.file_name||"").replace(/'/g,"")}','download')" class="text-xs px-2.5 py-1 rounded bg-slate-900 text-white hover:bg-slate-700">${t("download")}</button>
+              <button onclick="openFile('${d.id}','${d.r2_key}','${(d.file_name||"").replace(/'/g,"")}','view')" class="text-xs px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100">${t("view")}</button>
+              <button onclick="openFile('${d.id}','${d.r2_key}','${(d.file_name||"").replace(/'/g,"")}','download')" class="text-xs px-2.5 py-1 rounded bg-slate-900 text-white hover:bg-slate-700">${t("download")}</button>
+              <button onclick="openEdit('${d.id}')" class="text-xs px-2.5 py-1 rounded border border-blue-200 text-blue-600 hover:bg-blue-50">${t("edit")}</button>
+              <button onclick="deleteDoc('${d.id}')" class="text-xs px-2.5 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50">${t("del")}</button>
             </td>
           </tr>`;
       }).join("");
     }
 
-    async function openFile(r2_key, file_name, mode) {
+    async function openFile(docId, r2_key, file_name, mode) {
+      logAccess(docId, mode === "download" ? "DOWNLOAD" : "VIEW");
       const res = await fetch("/api/r2-download-url", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -331,6 +393,33 @@
       if (data.downloadUrl) window.open(data.downloadUrl, "_blank");
     }
 
+    // MỞ MODAL SỬA
+    function openEdit(id) {
+      const d = docs.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById("editId").value = d.id;
+      document.getElementById("editDocNo").value = d.doc_number || "";
+      document.getElementById("editPeriod").value = d.ref_period || "";
+      document.getElementById("editTitleInput").value = d.title || "";
+      document.getElementById("editDept").value = d.department_id || "";
+      document.getElementById("editCat").value = d.category_id || "";
+      document.getElementById("editIssued").value = d.issued_date || "";
+      const m = document.getElementById("editModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    // XÓA TÀI LIỆU
+    async function deleteDoc(id) {
+      if (!confirm(t("confirmDel"))) return;
+      const { error } = await sb.from("doc_documents").delete().eq("id", id);
+      if (error) return alert("Lỗi xóa: " + error.message);
+      await logAccess(id, "DELETE");
+      docs = docs.filter(d => d.id !== id);
+      renderDocs();
+    }
+
+    // SUBMIT UPLOAD
     document.getElementById("uploadForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnSubmitUpload");
@@ -343,7 +432,6 @@
         const dept = depts.find(x => x.id === fd.get("department_id"));
         const cat = cats.find(x => x.id === fd.get("category_id"));
 
-        // 1. Xin Presigned URL từ Vercel API
         const upRes = await fetch("/api/r2-upload-url", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -357,10 +445,8 @@
         });
         const { uploadUrl, r2Key } = await upRes.json();
 
-        // 2. PUT thẳng file lên Cloudflare R2
         await fetch(uploadUrl, { method: "PUT", body: file, headers: { "Content-Type": file.type || "application/octet-stream" } });
 
-        // 3. Lưu metadata vào Supabase
         const { data: inserted, error } = await sb.from("doc_documents").insert({
           company_id: companyId,
           department_id: fd.get("department_id") || null,
@@ -377,6 +463,7 @@
         }).select().single();
 
         if (error) throw error;
+        logAccess(inserted.id, "UPLOAD");
         docs.unshift(inserted);
         renderDocs();
         e.target.reset();
@@ -387,6 +474,38 @@
       } finally {
         btn.disabled = false;
         btn.textContent = t("save");
+      }
+    });
+
+    // SUBMIT EDIT
+    document.getElementById("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitEdit");
+      btn.disabled = true;
+      try {
+        const fd = new FormData(e.target);
+        const id = fd.get("id");
+        const payload = {
+          doc_number: fd.get("doc_number") || null,
+          ref_period: fd.get("ref_period") || null,
+          title: fd.get("title"),
+          department_id: fd.get("department_id") || null,
+          category_id: fd.get("category_id") || null,
+          issued_date: fd.get("issued_date") || null,
+          updated_at: new Date().toISOString()
+        };
+        const { data: updated, error } = await sb.from("doc_documents").update(payload).eq("id", id).select().single();
+        if (error) throw error;
+        logAccess(id, "EDIT");
+        const idx = docs.findIndex(d => d.id === id);
+        if (idx !== -1) docs[idx] = updated;
+        renderDocs();
+        document.getElementById("editModal").classList.add("hidden");
+        document.getElementById("editModal").classList.remove("flex");
+      } catch (err) {
+        alert("Lỗi cập nhật: " + err.message);
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -403,6 +522,9 @@
     const modal = document.getElementById("uploadModal");
     document.getElementById("btnOpenUpload").addEventListener("click", () => { modal.classList.remove("hidden"); modal.classList.add("flex"); });
     ["btnCloseModal", "btnCancelUpload"].forEach(id => document.getElementById(id).addEventListener("click", () => { modal.classList.add("hidden"); modal.classList.remove("flex"); }));
+
+    const editModal = document.getElementById("editModal");
+    ["btnCloseEdit", "btnCancelEdit"].forEach(id => document.getElementById(id).addEventListener("click", () => { editModal.classList.add("hidden"); editModal.classList.remove("flex"); }));
 
     init();
   </script>
