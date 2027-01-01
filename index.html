@@ -89,7 +89,7 @@
         <input id="searchInput" type="text" class="flex-1 min-w-[200px] text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tìm số hiệu, tiêu đề, kỳ áp dụng..." />
         <select id="deptFilter" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
         <select id="catFilter" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
-        <input id="periodFilter" type="month" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white w-[155px]" />
+        <input id="periodFilter" type="month" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white w-[175px]" />
         <button id="btnReset" class="text-xs text-slate-500 hover:text-slate-800 px-2" data-i18n="reset">Xóa lọc</button>
       </div>
       <!-- Quick Chips -->
@@ -99,15 +99,7 @@
         <button onclick="quickFilter('law')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-600 transition">Văn bản luật</button>
         <button onclick="quickFilter('complaint')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-600 transition">Khiếu nại KH</button>
       </div>
-    </div>
-
-      <input id="searchInput" type="text" class="flex-1 min-w-[200px] text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tìm số hiệu, tiêu đề, kỳ áp dụng..." />
-      <select id="deptFilter" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
-      <select id="catFilter" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
-      <input id="periodFilter" type="month" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white" />
-      <button id="btnReset" class="text-xs text-slate-500 hover:text-slate-800 px-2" data-i18n="reset">Xóa lọc</button>
-    </div>
-
+    
     <!-- Table -->
     <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
       <div class="overflow-x-auto">
@@ -193,7 +185,14 @@
       zh: { hub:"中心", uploadBtn:"+ 上传", reset:"重置", colDocNo:"文号", colTitle:"标题", colDept:"部门", colCat:"分类", colIssued:"发文日期", colArchived:"归档日期", colAction:"操作", colPeriod:"适用期间", colFile:"附件", uploadTitle:"上传新文档", cancel:"取消", save:"保存", view:"查看", download:"下载", allDept:"所有部门", allCat:"所有分类", empty:"暂无文档。" },
       ja: { hub:"ハブ", uploadBtn:"+ アップロード", reset:"リセット", colDocNo:"文書番号", colTitle:"件名", colDept:"部署", colCat:"カテゴリ", colIssued:"文書日", colArchived:"保存日", colAction:"操作", colPeriod:"対象期間", colFile:"添付ファイル", uploadTitle:"新規文書アップロード", cancel:"キャンセル", save:"保存", view:"表示", download:"保存", allDept:"すべての部署", allCat:"すべてのカテゴリ", empty:"文書がありません。" },
       ko: { hub:"허브", uploadBtn:"+ 업로드", reset:"초기화", colDocNo:"문서번호", colTitle:"제목", colDept:"부서", colCat:"카테고리", colIssued:"문서일", colArchived:"보관일", colAction:"작업", colPeriod:"적용기간", colFile:"첨부파일", uploadTitle:"새 문서 업로드", cancel:"취소", save:"저장", view:"보기", download:"다운로드", allDept:"전체 부서", allCat:"전체 카테고리", empty:"문서가 없습니다." },
-      th: { hub:"ฮับ", uploadBtn:"+ อัปโหลด", reset:"ล้างตัวกรอง", colDocNo:"เลขที่เอกสาร", colTitle:"หัวข้อ", colDept:"แผนก", colCat:"หมวดหมู่", colIssued:"วันที่เอกสาร", colArchived:"วันที่เก็บ", colAction:"จัดการ", colPeriod:"รอบเดือน", colFile:"ไฟล์แนบ", uploadTitle:"อัปโหลดเอกสารใหม่", cancel:"ยกเลิก", save:"บันทึก", view:"ดู", download:"ดาวน์โหลด", allDept:"ทุกแผนก", allCat:"ทุกหมวดหมู่", empty:"ยังไม่มีเอกสาร" }
+      th: { hub:"ฮับ", uploadBtn:"+ อัปโหลด", reset:"ล้างตัวกรอง", colDocNo:"เลขที่เอกสาร", colTitle:"หัวข้อ", colDept:"แผนก", colCat:"หมวดหมู่", colIssued:"วันที่เอกสาร", colArchived:"วันที่เก็บ", colAction:"จัดการ", colPeriod:"รอบเดือน", colFile:"ไฟล์แนบ", uploadTitle:"อัปโหลดเอกสารใหม่", cancel:"ยกเลิก", save:"บันทึก", view:"ดู", download:"ดาวน์โหลด", allDept:"ทุกแผนก", allCat:"ทุกหมวดหมู่", empty:"ยังไม่มีเอกสาร" },
+      vi: { ..., kpiTotal:"Tổng tài liệu", kpiSalesMkt:"Bán hàng / Marketing", kpiComplaint:"Khiếu nại KH", kpiLaw:"Văn bản pháp luật" },
+      en: { ..., kpiTotal:"Total Documents", kpiSalesMkt:"Sales / Marketing", kpiComplaint:"Complaints", kpiLaw:"Legal & Laws" },
+      zh: { ..., kpiTotal:"文档总数", kpiSalesMkt:"销售 / 市场", kpiComplaint:"客户投诉", kpiLaw:"法律法规" },
+      ja: { ..., kpiTotal:"総文書数", kpiSalesMkt:"営業 / 販促", kpiComplaint:"クレーム", kpiLaw:"法令・規則" },
+      ko: { ..., kpiTotal:"전체 문서", kpiSalesMkt:"영업 / 마케팅", kpiComplaint:"고객 클레임", kpiLaw:"법률 문서" },
+      th: { ..., kpiTotal:"เอกสารทั้งหมด", kpiSalesMkt:"ขาย / การตลาด", kpiComplaint:"ข้อร้องเรียน", kpiLaw:"กฎหมาย" }
+
     };
 
     let lang = localStorage.getItem("fs_lang") || "vi";
